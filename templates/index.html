@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Шифрочат — Діффі-Хеллман</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script defer src="/static/crypto.js"></script>
+    <script defer src="/static/chat.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="identity">
+                <div>
+                    <h1>Шифрочат</h1>
+                    <p>Діффі-Хеллман / AES-GCM</p>
+                </div>
+            </div>
+            <button id="leave" class="secondary" hidden>Завершити сеанс</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="join-panel" class="entrance">
+            <div class="entrance-copy">
+                <h2>Почати сеанс зв’язку</h2>
+                <p>Введіть ім’я, щоб створити власну пару ключів і підключитися до кімнати.</p>
+                <dl>
+                    <div><dt>Обмін ключами</dt><dd>MODP · 2048 біт</dd></div>
+                    <div><dt>Шифрування</dt><dd>AES-256-GCM</dd></div>
+                </dl>
+            </div>
+            <form id="join-form">
+                <label for="name">Ім’я учасника</label>
+                <input id="name" maxlength="30" required autocomplete="off">
+                <button type="submit">Відкрити кімнату</button>
+                <p id="join-status" class="status" role="status"></p>
+            </form>
+        </section>
+
+        <div id="chat-panel" hidden>
+            <div class="room-bar">
+                <div>
+                    <span class="subtitle">Ваш сеанс</span>
+                    <strong id="my-name"></strong>
+                </div>
+                <span class="connection" id="connection">Підключення</span>
+            </div>
+
+            <div class="workspace">
+                <section class="conversation">
+                    <div class="chat-header">
+                        <h2>Листування</h2>
+                        <span class="subtitle">Відкритий текст</span>
+                    </div>
+                    <div id="messages" class="messages" aria-live="polite">
+                        <p class="empty" id="empty">Листування ще не розпочато.</p>
+                    </div>
+                    <form id="send-form" class="composer">
+                        <div class="composer-top">
+                            <label for="recipient">Кому</label>
+                            <select id="recipient"><option value="all">Усій кімнаті</option></select>
+                        </div>
+                        <label class="sr-only" for="message">Текст повідомлення</label>
+                        <textarea id="message" rows="3" maxlength="900" required placeholder="Написати повідомлення…"></textarea>
+                        <div class="send-row">
+                            <p id="send-status" class="status" role="status"></p>
+                            <button id="send-button" type="submit">Зашифрувати й надіслати</button>
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="key-column">
+                    <section class="key-box">
+                        <h2>Моя пара ключів</h2>
+                        <p class="subtitle">Закритий ключ не покидає браузер.</p>
+                        <details class="own-key">
+                            <summary>Показати відкритий ключ</summary>
+                            <pre id="my-public"></pre>
+                            <p class="subtitle">p — 2048 біт, g = 2</p>
+                        </details>
+                    </section>
+                    <section class="key-box">
+                        <h2>Учасники кімнати <span id="count" class="count"></span></h2>
+                        <div id="participants"></div>
+                    </section>
+                </aside>
+            </div>
+
+            <section class="diagnostics">
+                <div class="diagnostic-header">
+                    <h2>Перегляд пакетів</h2>
+                    <span>HEX</span>
+                </div>
+                <p id="wire-empty" class="subtitle">Надішліть повідомлення, щоб побачити IV і шифротекст.</p>
+                <div id="wire"></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
